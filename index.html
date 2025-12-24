@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>hmimagb.com - Premium Uploader</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Hind+Siliguri:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #FFD700; /* Gold */
+            --primary-dark: #b89b00;
+            --bg-dark: #0f0f0f;
+            --glass: rgba(30, 30, 30, 0.65);
+            --glass-border: rgba(255, 215, 0, 0.25);
+            --text: #ffffff;
+            --shadow-3d: 0 15px 35px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', 'Hind Siliguri', sans-serif; }
+        
+        body { 
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at 50% 0%, #1a1a1a 0%, #000 85%);
+            color: var(--text); 
+            padding: 15px; 
+            padding-bottom: 50px; 
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- NEW ANIMATED BACKGROUND --- */
+        .bg-shape {
+            position: fixed; border-radius: 50%; filter: blur(80px); z-index: -1;
+            opacity: 0.6;
+        }
+        .shape-1 { 
+            top: -10%; left: -10%; width: 300px; height: 300px; 
+            background: rgba(255, 215, 0, 0.15);
+            animation: float 8s ease-in-out infinite;
+        }
+        .shape-2 { 
+            bottom: 10%; right: -10%; width: 250px; height: 250px; 
+            background: rgba(0, 136, 204, 0.2);
+            animation: float 10s ease-in-out infinite reverse;
+        }
+        .shape-3 {
+            top: 40%; left: 40%; width: 150px; height: 150px;
+            background: rgba(255, 0, 100, 0.1);
+            animation: float 12s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0); }
+            50% { transform: translate(30px, 50px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        /* --- HEADER --- */
+        .header { text-align: center; margin-bottom: 25px; padding-top: 10px; }
+        .dev-label { font-size: 0.75rem; color: #888; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 5px; }
+        .dev-name {
+            font-size: 1.8rem; font-weight: 800; line-height: 1.2;
+            background: linear-gradient(135deg, #FFD700 0%, #fff 50%, #FFD700 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 20px rgba(255, 215, 0, 0.25);
+        }
+
+        /* --- ADS CONTAINER --- */
+        .ad-container {
+            width: 100%; max-width: 340px; margin: 0 auto 20px auto;
+            background: rgba(255,255,255,0.02); height: 60px; 
+            display: flex; justify-content: center; align-items: center;
+            border-radius: 12px; border: 1px dashed #444; overflow: hidden;
+        }
+
+        /* --- MAIN GLASS CARD --- */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px; padding: 20px;
+            box-shadow: var(--shadow-3d);
+            margin-bottom: 25px; text-align: center;
+            position: relative; overflow: hidden;
+        }
+        
+        .upload-area {
+            border: 2px dashed #555; border-radius: 15px; padding: 30px 20px;
+            background: rgba(0,0,0,0.3); transition: 0.3s; cursor: pointer;
+        }
+        .upload-area:active { transform: scale(0.98); border-color: var(--primary); background: rgba(255, 215, 0, 0.05); }
+        .icon-3d {
+            font-size: 3.5rem; color: var(--primary);
+            filter: drop-shadow(0 0 15px rgba(255,215,0,0.4)); margin-bottom: 10px;
+        }
+        
+        /* Preview Box (Fixed Height) */
+        .preview-box { 
+            margin-top: 10px; display: none; justify-content: center; 
+            background: rgba(0,0,0,0.4); border-radius: 10px; padding: 10px;
+            height: 160px; align-items: center;
+            border: 1px solid #333;
+        }
+        .preview-img { 
+            max-height: 100%; max-width: 100%; object-fit: contain; 
+        }
+
+        /* 3D Button Style */
+        .btn-3d {
+            width: 100%; padding: 15px; margin-top: 15px;
+            background: linear-gradient(180deg, #FFD700 0%, #cfaa00 100%);
+            color: #000; font-weight: 800; font-size: 1rem; border: none;
+            border-radius: 12px; cursor: pointer;
+            box-shadow: 0 5px 0 #8a7400, 0 10px 20px rgba(0,0,0,0.4);
+            transition: 0.1s; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .btn-3d:active { transform: translateY(5px); box-shadow: 0 0 0 #8a7400; }
+        
+        /* Loader */
+        .loader {
+            width: 40px; height: 40px; border: 5px solid #333;
+            border-top: 5px solid var(--primary); border-radius: 50%;
+            animation: spin 1s linear infinite; margin: 20px auto; display: none;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Result Input */
+        .result-group {
+            display: flex; gap: 8px; margin-top: 15px; display: none;
+            background: #000; padding: 5px; border-radius: 10px; border: 1px solid var(--primary);
+        }
+        .result-input {
+            flex: 1; background: transparent; border: none; color: #fff;
+            font-family: monospace; padding: 10px; outline: none; font-size: 0.9rem;
+        }
+        /* Fixed Copy Button */
+        .btn-copy {
+            background: #333; color: white; border: none; padding: 0 20px;
+            border-radius: 8px; cursor: pointer; font-weight: bold;
+            transition: 0.2s;
+        }
+        .btn-copy:active { background: var(--primary); color: black; }
+
+        /* --- SOCIAL BUTTONS --- */
+        .section-title { font-size: 0.9rem; color: #888; margin-bottom: 10px; border-left: 3px solid var(--primary); padding-left: 10px; }
+        .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 25px; }
+        .social-btn {
+            background: linear-gradient(145deg, #1e1e1e, #252525);
+            padding: 15px; border-radius: 12px; text-decoration: none; color: #fff;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            box-shadow: 5px 5px 10px #0a0a0a, -5px -5px 10px #2a2a2a;
+            transition: 0.2s; border: 1px solid #333;
+        }
+        .social-btn:active { box-shadow: inset 5px 5px 10px #0a0a0a; transform: scale(0.98); }
+        .social-btn i { font-size: 1.5rem; margin-bottom: 5px; }
+        .social-btn span { font-size: 0.8rem; font-weight: 500; }
+        .btn-contact {
+            grid-column: span 2; background: linear-gradient(135deg, #0088cc 0%, #005f8f 100%);
+            box-shadow: 0 5px 15px rgba(0,136,204,0.3); border: none;
+        }
+
+        /* --- HISTORY --- */
+        .history-box {
+            background: #181818; border-radius: 15px; padding: 10px;
+            border: 1px solid #333; max-height: 250px; overflow-y: auto;
+        }
+        .hist-item {
+            display: flex; align-items: center; gap: 10px;
+            background: #111; padding: 10px; border-radius: 10px; margin-bottom: 8px;
+            border-left: 3px solid var(--primary);
+        }
+        .hist-img { width: 35px; height: 35px; border-radius: 5px; object-fit: cover; }
+        .hist-url { flex: 1; font-size: 0.75rem; color: #aaa; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .hist-act { background: #333; color: #fff; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        /* Footer */
+        .footer { text-align: center; margin-top: 40px; padding: 20px; background: #111; border-radius: 15px 15px 0 0; }
+        .footer p { font-size: 0.75rem; color: #666; line-height: 1.6; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Animated Background -->
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+    <div class="bg-shape shape-3"></div>
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="dev-label">DEVELOPED BY</div>
+        <div class="dev-name">Fworker Founder<br><span style="font-size:1.4rem; color:#fff;">CEO Hason Raja</span></div>
+    </div>
+
+    <!-- AD ZONE 1 -->
+    <div class="ad-container">
+        <!-- Ad Code -->
+        <script>
+            atOptions = {
+                'key' : 'ec484170bacba8bf4dce215bb57b8e90',
+                'format' : 'iframe',
+                'height' : 50,
+                'width' : 320,
+                'params' : {}
+            };
+        </script>
+        <script src="https://www.highperformanceformat.com/ec484170bacba8bf4dce215bb57b8e90/invoke.js"></script>
+    </div>
+
+    <!-- MAIN UPLOAD CARD -->
+    <div class="glass-card">
+        <input type="file" id="file-input" accept="image/*" style="display: none;" onchange="handleFileSelect()">
+        
+        <!-- Upload Area (Clickable) -->
+        <div id="upload-area" class="upload-area" onclick="document.getElementById('file-input').click()">
+            <i class="fas fa-cloud-upload-alt icon-3d"></i>
+            <div style="font-weight:600; color:#fff; font-size:1.1rem;">Tap to Select Image</div>
+            <div style="font-size:0.75rem; color:#888; margin-top:5px;">JPG, PNG (Max 32MB)</div>
+        </div>
+
+        <!-- Preview Area (Hidden initially) -->
+        <div id="preview-area" class="preview-box">
+            <img id="preview-img" class="preview-img">
+        </div>
+
+        <!-- Loader -->
+        <div id="loader" class="loader"></div>
+
+        <!-- Upload Button -->
+        <button id="upload-btn" class="btn-3d" style="display:none;" onclick="uploadImage()">
+            Create Link <i class="fas fa-bolt"></i>
+        </button>
+
+        <!-- Result Box (Shows below button) -->
+        <div id="result-box" class="result-group">
+            <input type="text" id="final-link" class="result-input" readonly value="">
+            <button id="copy-btn" class="btn-copy" onclick="copyResult()">COPY</button>
+        </div>
+    </div>
+
+    <!-- SOCIAL BUTTONS -->
+    <div class="section-title">JOIN COMMUNITY</div>
+    <div class="social-grid">
+        <a href="https://t.me/fworker_official" target="_blank" class="social-btn">
+            <i class="fab fa-telegram-plane" style="color:#0088cc;"></i>
+            <span>Channel</span>
+        </a>
+        <a href="https://t.me/fworker_group" target="_blank" class="social-btn">
+            <i class="fas fa-users" style="color:#0088cc;"></i>
+            <span>Group</span>
+        </a>
+        <a href="https://post.fworker.space/sites/hason.info.ai" target="_blank" class="social-btn btn-contact">
+            <i class="fas fa-code"></i>
+            <span>Contact Developer</span>
+        </a>
+    </div>
+
+    <!-- AD ZONE 2 -->
+    <div class="ad-container">
+        <!-- Ad Code -->
+        <script>
+             atOptions = {
+                'key' : 'ec484170bacba8bf4dce215bb57b8e90',
+                'format' : 'iframe',
+                'height' : 50,
+                'width' : 320,
+                'params' : {}
+            };
+        </script>
+        <script src="https://www.highperformanceformat.com/ec484170bacba8bf4dce215bb57b8e90/invoke.js"></script>
+    </div>
+
+    <!-- HISTORY -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div class="section-title" style="margin:0;">LOCAL HISTORY</div>
+        <button onclick="clearHistory()" style="background:none; border:none; color:#ff4444; font-size:0.75rem; cursor:pointer;"><i class="fas fa-trash"></i> CLEAR ALL</button>
+    </div>
+    
+    <div id="history-list" class="history-box">
+        <div style="text-align:center; color:#555; font-size:0.8rem; padding:10px;">Empty History</div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <h4>hmimagb.com</h4>
+        <p>Privacy Policy | Terms of Service<br>Designed by Fworker Team</p>
+    </div>
+
+    <!-- AD SCRIPT -->
+    <script src="https://pl27928509.effectivegatecpm.com/c0/ec/c1/c0ecc127cbd8bfad8b797fdb840ec1df.js"></script>
+
+    <script>
+        // API KEY Fixed
+        const API_KEY = "88f6f8ba52bd3f23248de4081e765256";
+        let currentFile = null;
+
+        window.onload = renderHistory;
+
+        function handleFileSelect() {
+            const file = document.getElementById('file-input').files[0];
+            if (file) {
+                currentFile = file;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Show Preview
+                    document.getElementById('preview-img').src = e.target.result;
+                    document.getElementById('upload-area').style.display = 'none';
+                    document.getElementById('preview-area').style.display = 'flex';
+                    
+                    // Show Button
+                    document.getElementById('upload-btn').style.display = 'block';
+                    
+                    // Hide Result if previously visible
+                    document.getElementById('result-box').style.display = 'none';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function uploadImage() {
+            if (!currentFile) return;
+
+            const btn = document.getElementById('upload-btn');
+            const loader = document.getElementById('loader');
+            const resultBox = document.getElementById('result-box');
+            
+            btn.style.display = 'none';
+            loader.style.display = 'block';
+
+            const formData = new FormData();
+            formData.append("image", currentFile);
+
+            try {
+                const res = await fetch(`https://api.imgbb.com/1/upload?key=${API_KEY}`, {
+                    method: "POST", body: formData
+                });
+                const data = await res.json();
+
+                loader.style.display = 'none';
+
+                if (data.success) {
+                    const url = data.data.url;
+                    const thumb = data.data.thumb.url;
+                    
+                    document.getElementById('final-link').value = url;
+                    
+                    // Show Result Box
+                    resultBox.style.display = 'flex';
+                    
+                    // Change Button to New Upload
+                    btn.innerHTML = 'UPLOAD NEW IMAGE';
+                    btn.style.display = 'block';
+                    btn.onclick = resetUI;
+                    
+                    saveHistory(url, thumb);
+                } else {
+                    alert("Error: " + data.error.message);
+                    btn.style.display = 'block';
+                }
+            } catch (err) {
+                alert("Upload Failed. Check Internet.");
+                loader.style.display = 'none';
+                btn.style.display = 'block';
+            }
+        }
+
+        function resetUI() {
+            document.getElementById('file-input').value = '';
+            document.getElementById('preview-area').style.display = 'none';
+            document.getElementById('upload-area').style.display = 'block';
+            document.getElementById('result-box').style.display = 'none';
+            document.getElementById('upload-btn').style.display = 'none';
+            document.getElementById('upload-btn').innerHTML = 'Create Link <i class="fas fa-bolt"></i>';
+            document.getElementById('upload-btn').onclick = uploadImage;
+            currentFile = null;
+        }
+
+        // --- FIXED COPY FUNCTION ---
+        function copyResult() {
+            const copyText = document.getElementById("final-link");
+            
+            // Mobile Compatible Select
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+
+            try {
+                // Try modern clipboard API first
+                navigator.clipboard.writeText(copyText.value).then(() => {
+                    showCopyFeedback();
+                }).catch(() => {
+                    // Fallback
+                    document.execCommand('copy');
+                    showCopyFeedback();
+                });
+            } catch (err) {
+                // Fallback for older devices
+                document.execCommand('copy');
+                showCopyFeedback();
+            }
+        }
+
+        function showCopyFeedback() {
+            const btn = document.getElementById('copy-btn');
+            const originalText = btn.innerText;
+            btn.innerText = "COPIED!";
+            btn.style.background = "#fff";
+            btn.style.color = "#000";
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.background = "#333";
+                btn.style.color = "#fff";
+            }, 1500);
+        }
+
+        // --- History Logic ---
+        function saveHistory(url, thumb) {
+            let hist = JSON.parse(localStorage.getItem('hm_img_hist')) || [];
+            hist.unshift({ url, thumb });
+            if (hist.length > 15) hist.pop();
+            localStorage.setItem('hm_img_hist', JSON.stringify(hist));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            const hist = JSON.parse(localStorage.getItem('hm_img_hist')) || [];
+            
+            if (hist.length === 0) {
+                list.innerHTML = '<div style="text-align:center; color:#555; font-size:0.75rem; padding:10px;">No links created yet</div>';
+                return;
+            }
+
+            let html = '';
+            hist.forEach(item => {
+                html += `
+                <div class="hist-item">
+                    <img src="${item.thumb}" class="hist-img">
+                    <div class="hist-url">${item.url}</div>
+                    <button class="hist-act" onclick="copyFromHist('${item.url}')"><i class="fas fa-copy"></i></button>
+                </div>`;
+            });
+            list.innerHTML = html;
+        }
+
+        function copyFromHist(t) {
+            const tempInput = document.createElement("input");
+            tempInput.value = t;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            alert("Link Copied!");
+        }
+
+        function clearHistory() {
+            if(confirm("Delete all history?")) {
+                localStorage.removeItem('hm_img_hist');
+                renderHistory();
+            }
+        }
+    </script>
+</body>
+</html>
